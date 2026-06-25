@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Tinder Time Machine</title>
+
+<style>
+
+body{
+    margin:0;
+    background:#000;
+    color:#f5f5f5;
+    font-family:"Courier New", monospace;
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    overflow:hidden;
+}
+
+
+/* 開場 */
+
+.screen{
+    width:420px;
+    max-width:90%;
+}
+
+.typing-screen{
+    text-align:center;
+    line-height:2;
+}
+
+
+.hidden{
+    display:none;
+}
+
+
+/* Tinder */
+
+.chat-window{
+
+    background:#111;
+    border:2px solid #666;
+    border-radius:12px;
+    overflow:hidden;
+
+    box-shadow:
+    0 0 30px rgba(255,255,255,.1);
+}
+
+
+.header{
+
+    padding:12px;
+    border-bottom:1px solid #555;
+    font-weight:bold;
+
+}
+
+
+.chat-body{
+
+    padding:25px;
+
+}
+
+
+.profile{
+
+    display:flex;
+    align-items:center;
+    gap:12px;
+
+    margin-bottom:20px;
+
+}
+
+
+.avatar{
+
+    width:45px;
+    height:45px;
+
+    border-radius:50%;
+
+    object-fit:cover;
+
+}
+
+
+.message{
+
+    background:#222;
+
+    padding:15px;
+
+    border-radius:15px;
+
+    line-height:1.8;
+
+}
+
+
+
+/* 按鈕 */
+
+
+.buttons{
+
+    margin-top:30px;
+
+    display:flex;
+    justify-content:center;
+    gap:25px;
+
+    height:60px;
+
+}
+
+
+button{
+
+    cursor:pointer;
+
+    border:none;
+
+    padding:12px 30px;
+
+    border-radius:12px;
+
+    font-family:inherit;
+
+    font-size:1rem;
+
+}
+
+
+
+#yesBtn{
+
+    background:#eee;
+
+    color:#000;
+
+}
+
+
+
+#noBtn{
+
+    background:#222;
+
+    color:white;
+
+    border:1px solid #777;
+
+    position:relative;
+
+}
+
+
+
+
+/* 震動 */
+
+@keyframes shake{
+
+0%{
+transform:translateX(0);
+}
+
+25%{
+transform:translateX(-5px);
+}
+
+50%{
+transform:translateX(5px);
+}
+
+75%{
+transform:translateX(-5px);
+}
+
+100%{
+transform:translateX(0);
+}
+
+}
+
+
+.shake{
+
+animation:shake .15s;
+
+}
+
+
+
+
+
+/* 故事 */
+
+.modal{
+
+position:fixed;
+
+inset:0;
+
+background:rgba(0,0,0,.9);
+
+display:none;
+
+justify-content:center;
+
+align-items:center;
+
+}
+
+
+.modal-content{
+
+background:#111;
+
+border:2px solid #666;
+
+border-radius:15px;
+
+width:500px;
+
+max-width:90%;
+
+padding:30px;
+
+}
+
+
+.story-title{
+
+font-size:1.3rem;
+
+margin-bottom:20px;
+
+}
+
+
+
+.story-text{
+
+white-space:pre-line;
+
+line-height:1.9;
+
+}
+
+
+.next-btn{
+
+float:right;
+
+margin-top:25px;
+
+}
+
+
+
+.final-cat{
+
+text-align:center;
+
+margin-top:20px;
+
+}
+
+
+.final-cat img{
+
+width:220px;
+
+border-radius:15px;
+
+}
+
+
+</style>
+
+</head>
+
+
+
+<body>
+
+
+<!-- 開機畫面 -->
+
+<div id="bootScreen" class="typing-screen screen">
+
+</div>
+
+
+
+<!-- Tinder -->
+
+
+<div id="chatScreen" class="screen hidden">
+
+
+<div class="chat-window">
+
+
+<div class="header">
+
+Tinder • Match! ❤️
+
+</div>
+
+
+
+<div class="chat-body">
+
+
+
+<div class="profile">
+
+
+<img
+
+class="avatar"
+
+src="https://images.unsplash.com/photo-1574158622682-e40e69881006?auto=format&fit=crop&w=200&q=80">
+
+
+<div>
+
+Jo
+
+</div>
+
+
+</div>
+
+
+
+
+<div class="message">
+
+
+吃完牛排了好飽 <br><br>
+
+晚點要不要一起去喝酒？🍸
+
+
+</div>
+
+
+
+
+
+<div class="buttons">
+
+
+<button id="yesBtn">
+
+Yes
+
+</button>
+
+
+<button id="noBtn">
+
+No
+
+</button>
+
+
+</div>
+
+
+
+
+</div>
+
+</div>
+
+</div>
+
+
+
+
+
+<!-- 故事 -->
+
+<div id="storyModal" class="modal">
+
+
+<div class="modal-content">
+
+
+<div id="storyContainer">
+
+
+</div>
+
+
+</div>
+
+
+</div>
+
+
+
+
+
+
+<script>
+
+
+
+
+// ===== 時光機 =====
+
+
+const bootScreen =
+document.getElementById("bootScreen");
+
+
+const chatScreen =
+document.getElementById("chatScreen");
+
+
+
+const bootLines=[
+
+"時光機咻－咻－－咻－－－",
+
+"",
+
+"目的地：2020/06/26",
+
+"",
+
+"正在尋找 Tinder 對話紀錄...",
+
+"",
+
+"找到 1 筆紀錄。"
+
+];
+
+
+
+let bootIndex=0;
+
+
+
+function boot(){
+
+if(bootIndex < bootLines.length){
+
+
+bootScreen.innerHTML +=
+bootLines[bootIndex]+"<br>";
+
+bootIndex++;
+
+
+setTimeout(
+boot,
+700
+);
+
+
+}else{
+
+
+setTimeout(()=>{
+
+
+bootScreen.classList.add("hidden");
+
+chatScreen.classList.remove("hidden");
+
+
+},1200);
+
+
+
+}
+
+
+}
+
+
+boot();
+
+
+
+
+
+
+
+// ===== No逃跑 =====
+
+
+
+const noBtn =
+document.getElementById("noBtn");
+
+
+let escapeCount=0;
+
+
+
+function runAway(){
+
+
+
+escapeCount++;
+
+
+
+
+// 第15次碎掉
+
+if(escapeCount >= 15){
+
+noBtn.innerHTML = "💥";
+
+noBtn.style.transition = "0.25s";
+
+noBtn.style.transform =
+"scale(1.5) rotate(20deg)";
+
+
+setTimeout(()=>{
+
+noBtn.innerHTML = "✦";
+
+noBtn.style.transform =
+"scale(2) rotate(-30deg)";
+
+noBtn.style.opacity="0";
+
+
+},250);
+
+
+setTimeout(()=>{
+
+noBtn.style.display="none";
+
+},500);
+
+
+return;
+
+}
+
+
+
+
+noBtn.classList.add("shake");
+
+
+
+setTimeout(()=>{
+
+noBtn.classList.remove("shake");
+
+
+},150);
+
+
+
+
+
+const speeds=[
+
+0.8,
+
+0.6,
+
+0.35,
+
+0.15,
+
+0.08
+
+];
+
+
+
+const speed =
+
+speeds[Math.min(
+escapeCount-1,
+speeds.length-1
+)];
+
+
+
+noBtn.style.transition =
+`all ${speed}s ease`;
+
+
+
+
+noBtn.style.position="fixed";
+
+
+
+noBtn.style.left =
+Math.random()*
+(window.innerWidth-100)
++"px";
+
+
+
+noBtn.style.top =
+Math.random()*
+(window.innerHeight-60)
++"px";
+
+}
+
+
+
+noBtn.addEventListener(
+"mouseover",
+runAway
+);
+
+
+
+noBtn.addEventListener(
+"click",
+runAway
+);
+
+
+
+
+
+
+
+// ===== 故事 =====
+
+
+
+const loveStories=[
+
+
+{
+
+title:"💬 最喜歡跟你睡前聊天了!",
+
+content:
+
+"兩隻小飛鼠常常聊得好開心，嘰哩呱啦飛進去精神時光屋就聊掉一小時。\n\n 看到你笑得好開心眼睛彎彎的表情，都讓我覺得好幸福，好像我的血條瞬間變成金色一樣做什麼都充滿動力 (明明該睡了)"
+
+},
+
+
+
+{
+
+title:"✈️ 謝謝你陪我來馬尼拉",
+
+content:
+
+"小學的時候翻媽媽買的婚姻聖經，看到裡面說「好的關係就要互相支持」，我媽總是說支持我做任何決定，支持我學電影 支持我去台北讀大學，但我好像覺得這跟「互相支持」有點不一樣，但我也說不上哪裡不同，支持一直對我來說很抽象 \n\n 在跟你在一起之後，我常常會從生活的細節感受到你的愛跟支持，你讓我覺得好像不管我有什麼想實現的夢想，你都會在我旁邊挖著鼻孔陪著我，你的愛讓我漂浮躁動的心永遠能有一個溫暖可愛的家。"
+
+},
+
+
+
+{
+
+title:"🤝你對我最好了啦!",
+
+content:
+
+"有時候我狀態不好的時候，你會點好吃的東西餵飽我，陪我看所有我想看的電影跟影集。 \n\n 很多很多的時候，都能感覺到你在刻意對我好好，一起去探險吃好吃的東西、逛新超市、在不熟的街區找咖啡店，只要有你牽著我的手，哪裡都很好玩"
+
+},
+
+
+
+
+{
+
+title:"🏆 MVP 感動時刻",
+
+content:
+
+"在馬尼拉上班的前一天，你陪著我從家裡一路走到公司，帶我看看到底要怎麼去上班，還一起拍了跟蝦皮大樓的合照，還去看看公司樓下美食街有什麼好吃的...\n\n 每次想到這個我都會哭爛 (´;ω;`)"
+
+},
+
+
+
+{
+
+title:"❤️ Still Matched",
+
+content:
+
+"最喜歡你惹鼻哺 謝謝你一直以來的愛跟陪伴 認識周年快樂",
+
+final:true
+
+}
+
+
+
+];
+
+
+
+
+
+
+
+let currentStep=0;
+
+
+
+const modal =
+document.getElementById("storyModal");
+
+
+
+const storyContainer =
+document.getElementById("storyContainer");
+
+
+
+
+
+
+function showStory(step){
+
+
+const story =
+loveStories[step];
+
+
+
+let html = `
+
+<div class="story-title">
+
+${story.title}
+
+</div>
+
+
+<div class="story-text">
+
+${story.content}
+
+</div>
+
+`;
+
+
+
+
+
+if(story.final){
+
+
+
+html += `
+
+
+<div class="final-cat">
+
+
+<img src="https://gifdb.com/images/high/two-cats-hugging-on-bed-v18skr2irylbz9vo.gif">
+
+
+
+<br><br>
+
+
+2190 days matched ❤️
+
+
+
+<br>
+
+
+<button onclick="location.reload()">
+
+🔄 再回到 2020/06/26
+
+</button>
+
+
+
+</div>
+
+
+`;
+
+
+
+}else{
+
+
+
+html += `
+
+
+<button
+
+class="next-btn"
+
+onclick="nextStory()">
+
+
+下一頁 →
+
+</button>
+
+
+
+`;
+
+}
+
+
+
+storyContainer.innerHTML=html;
+
+
+
+}
+
+
+
+
+
+
+
+
+function nextStory(){
+
+
+currentStep++;
+
+
+showStory(currentStep);
+
+
+}
+
+
+
+
+
+
+document
+.getElementById("yesBtn")
+.addEventListener(
+"click",
+()=>{
+
+
+modal.style.display="flex";
+
+
+currentStep=0;
+
+
+showStory(0);
+
+
+
+}
+
+);
+
+
+
+
+</script>
+
+
+</body>
+
+</html>
